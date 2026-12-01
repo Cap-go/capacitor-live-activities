@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import os
 import pathlib
+import re
 import uuid
 
 PBXPROJ = pathlib.Path(__file__).resolve().parent / "App" / "App.xcodeproj" / "project.pbxproj"
@@ -86,6 +88,31 @@ def ensure_capapp_ios_platform() -> None:
     print("Updated", CAPAPP_PACKAGE)
 
 
+def ensure_plugin_package_real_path() -> None:
+    """Point the widget's local plugin package at its real directory.
+
+    Capacitor 9 `cap sync` rewrites each plugin Package.swift to reach @capacitor/ios through a path relative
+    to the plugin's real location. With an isolated node_modules layout (for example Bun), the plugin folder is
+    a symlink, and SwiftPM resolves that relative path from the symlink, which points outside the app.
+    """
+    text = PBXPROJ.read_text(encoding="utf-8")
+    pattern = re.compile(
+        r'(/\* XCLocalSwiftPackageReference "CapgoCapacitorLiveActivities" \*/ = \{\n\t\t\tisa = XCLocalSwiftPackageReference;\n\t\t\trelativePath = ")([^"]+)(";)'
+    )
+    match = pattern.search(text)
+    if not match:
+        return
+    project_dir = PBXPROJ.parent.parent
+    target = project_dir / match.group(2)
+    if not target.exists():
+        return
+    real_rel = os.path.relpath(os.path.realpath(target), os.path.realpath(project_dir))
+    if real_rel == match.group(2):
+        return
+    PBXPROJ.write_text(text[: match.start(2)] + real_rel + text[match.end(2):], encoding="utf-8")
+    print("Pointed CapgoCapacitorLiveActivities package reference at", real_rel)
+
+
 def main() -> None:
     """Wire the LiveActivities widget extension into the Capacitor App Xcode project."""
     text = PBXPROJ.read_text(encoding="utf-8")
@@ -93,6 +120,7 @@ def main() -> None:
         print("LiveActivities extension already configured")
         ensure_live_activities_info_plist()
         ensure_capapp_ios_platform()
+        ensure_plugin_package_real_path()
         return
 
     ids = {name: uid() for name in [
@@ -453,6 +481,7 @@ def main() -> None:
 
     PBXPROJ.write_text(text, encoding="utf-8")
     print("Updated", PBXPROJ)
+    ensure_plugin_package_real_path()
 
 
 if __name__ == "__main__":
