@@ -13,7 +13,7 @@ let package = Package(
             targets: ["CapgoLiveActivitiesShared"])
     ],
     dependencies: [
-        .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "8.0.0")
+        .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0")
     ],
     targets: [
         .target(
@@ -23,8 +23,7 @@ let package = Package(
             name: "CapgoLiveActivitiesPlugin",
             dependencies: [
                 "CapgoLiveActivitiesShared",
-                .product(name: "Capacitor", package: "capacitor-swift-pm"),
-                .product(name: "Cordova", package: "capacitor-swift-pm")
+                .product(name: "Capacitor", package: "capacitor")
             ],
             path: "ios/Sources/CapgoLiveActivitiesPlugin"),
         .testTarget(
