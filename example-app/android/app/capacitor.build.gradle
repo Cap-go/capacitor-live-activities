@@ -9,7 +9,6 @@ android {
 
 dependencies {
     implementation project(':capgo-capacitor-live-activities')
-    implementation project(':capgo-capacitor-updater')
 
 }
 
