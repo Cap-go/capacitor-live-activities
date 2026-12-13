@@ -465,7 +465,6 @@ Flexible space between elements.
 This plugin is a focused, lightweight package. If you need a broader native feature set in one plugin:
 
 - [`@capgo/capacitor-widget-kit`](https://github.com/Cap-go/capacitor-widget-kit) ([docs](https://capgo.app/docs/plugins/widget-kit/)) — Need more than iOS ActivityKit Live Activities & Dynamic Island start, update, and end lifecycle (`areActivitiesSupported`, start/update/end/list)? `@capgo/capacitor-widget-kit` includes this plus iOS Home Screen WidgetKit & Android Home Screen widgets, SVG template rendering, declarative widget actions, bidirectional widget messaging, and `reloadWidgets()`.
-
 <!-- capgo-related-plugins:end -->
 
 ## API
